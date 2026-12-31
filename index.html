@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DealHot - Săn Deal Hời</title>
+    <style>
+        :root {
+            --primary: #ff6b35;
+            --primary-dark: #e55a2b;
+            --secondary: #004e89;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --border: #dfe6e9;
+            --success: #00b894;
+            --danger: #d63031;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background: var(--card-bg);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 2px solid var(--border);
+            border-radius: 999px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .btn-admin {
+            background: var(--secondary);
+            color: white !important;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .btn-admin:hover {
+            background: #003d6d;
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #ff9147 100%);
+            color: white;
+            padding: 3rem 1rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* Filters */
+        .filters {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1.25rem;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Deals Grid */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem 3rem;
+        }
+
+        .deals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .deal-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .deal-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .deal-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #eee;
+        }
+
+        .deal-content {
+            padding: 1.25rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .deal-platform {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .platform-shopee { background: #ee4d2d; color: white; }
+        .platform-lazada { background: #0f146d; color: white; }
+        .platform-tiki { background: #0060a9; color: white; }
+        .platform-tiktok { background: #000000; color: white; }
+
+        .deal-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .deal-discount {
+            color: var(--danger);
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .deal-price {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .deal-voucher {
+            background: #fff3cd;
+            border: 1px dashed #ffc107;
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-family: monospace;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .deal-voucher:hover {
+            background: #ffeaa7;
+        }
+
+        .deal-voucher::after {
+            content: "Nhấn để copy";
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: var(--text-light);
+            font-family: sans-serif;
+            font-weight: 400;
+        }
+
+        .deal-actions {
+            margin-top: auto;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        /* Admin Panel */
+        .admin-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .admin-overlay.active {
+            display: flex;
+        }
+
+        .admin-panel {
+            background: white;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .admin-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-group input {
+            width: auto;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--success);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-light);
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-wrap: wrap;
+            }
+
+            .search-box {
+                order: 3;
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .hero h1 {
+                font-size: 1.75rem;
+            }
+
+            .deals-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Image Upload Preview */
+        .image-preview {
+            width: 100%;
+            height: 150px;
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-preview-text {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .upload-btn {
+            background: var(--bg);
+            border: 2px dashed var(--border);
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            width: 100%;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .upload-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <a href="#" class="logo">🔥 DealHot</a>
+            
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Tìm deal, sản phẩm, mã giảm giá...">
+            </div>
+
+            <div class="nav-links">
+                <a href="#" onclick="filterDeals('all')">Tất cả</a>
+                <a href="#" onclick="filterDeals('Shopee')">Shopee</a>
+                <a href="#" onclick="filterDeals('Lazada')">Lazada</a>
+                <a href="#" onclick="filterDeals('Tiki')">Tiki</a>
+                <a href="#" onclick="filterDeals('TikTok Shop')">TikTok</a>
+                <a href="#" class="btn-admin" onclick="openAdmin()">+ Đăng Deal</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1>🎯 Săn Deal Hời Mỗi Ngày</h1>
+        <p>Cập nhật voucher giảm giá từ Shopee, Lazada, Tiki, TikTok Shop</p>
+    </section>
+
+    <!-- Filters -->
+    <div class="filters">
+        <button class="filter-btn active" onclick="filterDeals('all')">Tất cả</button>
+        <button class="filter-btn" onclick="filterDeals('Shopee')">Shopee</button>
+        <button class="filter-btn" onclick="filterDeals('Lazada')">Lazada</button>
+        <button class="filter-btn" onclick="filterDeals('Tiki')">Tiki</button>
+        <button class="filter-btn" onclick="filterDeals('TikTok Shop')">TikTok Shop</button>
+    </div>
+
+    <!-- Deals Grid -->
+    <div class="container">
+        <div class="deals-grid" id="dealsGrid">
+            <!-- Deals will be rendered here -->
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="admin-overlay" id="adminOverlay">
+        <div class="admin-panel">
+            <div class="admin-header">
+                <h2 id="adminTitle">Đăng Deal Mới</h2>
+                <button class="close-btn" onclick="closeAdmin()">×</button>
+            </div>
+
+            <form id="dealForm">
+                <input type="hidden" id="dealId">
+
+                <div class="form-group">
+                    <label>Tiêu đề deal *</label>
+                    <input type="text" id="dealTitle" required placeholder="VD: Tai nghe Bluetooth giảm 50%">
+                </div>
+
+                <div class="form-group">
+                    <label>Sàn thương mại *</label>
+                    <select id="dealPlatform" required>
+                        <option value="Shopee">Shopee</option>
+                        <option value="Lazada">Lazada</option>
+                        <option value="Tiki">Tiki</option>
+                        <option value="TikTok Shop">TikTok Shop</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Mã voucher (nếu có)</label>
+                    <input type="text" id="dealVoucher" placeholder="VD: DEAL50K">
+                </div>
+
+                <div class="form-group">
+                    <label>Mức giảm giá</label>
+                    <input type="text" id="dealDiscount" placeholder="VD: Giảm 50%">
+                </div>
+
+                <div class="form-group">
+                    <label>Giá sau giảm</label>
+                    <input type="text" id="dealPrice" placeholder="VD: Còn 99.000đ">
+                </div>
+
+                <div class="form-group">
+                    <label>Mô tả</label>
+                    <textarea id="dealDescription" placeholder="Mô tả ngắn về sản phẩm, lý do nên mua..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Link Affiliate *</label>
+                    <input type="url" id="dealAffiliate" required placeholder="https://shopee.vn/...">
+                </div>
+
+                <div class="form-group">
+                    <label>Link Video (YouTube/TikTok)</label>
+                    <input type="url" id="dealVideo" placeholder="https://youtube.com/...">
+                </div>
+
+                <div class="form-group">
+                    <label>Hết hạn</label>
+                    <input type="date" id="dealExpired">
+                </div>
+
+                <div class="form-group">
+                    <label>Ảnh sản phẩm</label>
+                    <div class="image-preview" id="imagePreview">
+                        <span class="image-preview-text">Chưa có ảnh</span>
+                    </div>
+                    <label class="upload-btn" for="imageUpload">
+                        📷 Chọn ảnh từ máy
+                    </label>
+                    <input type="file" id="imageUpload" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="dealHot">
+                    <label for="dealHot">Đánh dấu Deal Hot</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+                    💾 Lưu Deal
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Data Storage
+        let deals = JSON.parse(localStorage.getItem('deals')) || [];
+        let currentFilter = 'all';
+        let editingId = null;
+        let currentImage = null;
+
+        // Sample data if empty
+        if (deals.length === 0) {
+            deals = [
+                {
+                    id: '1',
+                    title: 'Tai nghe Bluetooth giảm 50%',
+                    platform: 'Shopee',
+                    voucher: 'TAINGHE50',
+                    discount: 'Giảm 50%',
+                    price: 'Còn 199.000đ',
+                    description: 'Tai nghe âm thanh tốt, pin 24 giờ, phù hợp đi làm và tập gym.',
+                    affiliate: 'https://shopee.vn/...',
+                    video: '',
+                    expired: '2027-01-31',
+                    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=300&fit=crop',
+                    isHot: true
+                },
+                {
+                    id: '2',
+                    title: 'Áo khoác nam nữ mùa đông',
+                    platform: 'Lazada',
+                    voucher: 'AO50K',
+                    discount: 'Giảm 50K',
+                    price: 'Còn 250.000đ',
+                    description: 'Áo khoác giữ nhiệt, chống gió, phù hợp thời tiết lạnh.',
+                    affiliate: 'https://lazada.vn/...',
+                    video: '',
+                    expired: '2027-02-15',
+                    image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400&h=300&fit=crop',
+                    isHot: false
+                }
+            ];
+            saveDeals();
+        }
+
+        // Save to localStorage
+        function saveDeals() {
+            localStorage.setItem('deals', JSON.stringify(deals));
+        }
+
+        // Render deals
+        function renderDeals() {
+            const grid = document.getElementById('dealsGrid');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            
+            let filtered = deals.filter(deal => {
+                const matchFilter = currentFilter === 'all' || deal.platform === currentFilter;
+                const matchSearch = !search || 
+                    deal.title.toLowerCase().includes(search) ||
+                    deal.voucher.toLowerCase().includes(search) ||
+                    deal.platform.toLowerCase().includes(search);
+                return matchFilter && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <h3>Không tìm thấy deal nào</h3>
+                        <p>Thử tìm kiếm khác hoặc thêm deal mới</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(deal => `
+                <div class="deal-card">
+                    <img src="${deal.image || 'https://via.placeholder.com/400x300?text=No+Image'}" 
+                         alt="${deal.title}" class="deal-image" 
+                         onerror="this.src='https://via.placeholder.com/400x300?text=No+Image'">
+                    
+                    <div class="deal-content">
+                        <span class="deal-platform platform-${deal.platform.toLowerCase().replace(' ', '-')}">
+                            ${deal.platform}
+                        </span>
+                        
+                        <h3 class="deal-title">${deal.title}</h3>
+                        
+                        ${deal.discount ? `<div class="deal-discount">${deal.discount}</div>` : ''}
+                        ${deal.price ? `<div class="deal-price">${deal.price}</div>` : ''}
+                        
+                        ${deal.voucher ? `
+                            <div class="deal-voucher" onclick="copyVoucher('${deal.voucher}')" title="Nhấn để copy mã">
+                                ${deal.voucher}
+                            </div>
+                        ` : ''}
+                        
+                        <div class="deal-actions">
+                            <a href="${deal.affiliate}" target="_blank" rel="nofollow sponsored" 
+                               class="btn btn-primary" onclick="trackClick('${deal.id}')">
+                                🛒 Mua ngay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter deals
+        function filterDeals(platform) {
+            currentFilter = platform;
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.toLowerCase().includes(platform.toLowerCase()) || 
+                    (platform === 'all' && btn.textContent === 'Tất cả')) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            renderDeals();
+        }
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', renderDeals);
+
+        // Copy voucher
+        function copyVoucher(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                showToast(`Đã copy mã: ${code}`);
+            });
+        }
+
+        // Track click
+        function trackClick(dealId) {
+            const deal = deals.find(d => d.id === dealId);
+            if (deal) {
+                deal.clickCount = (deal.clickCount || 0) + 1;
+                saveDeals();
+            }
+        }
+
+        // Show toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Admin Panel
+        function openAdmin(id = null) {
+            const overlay = document.getElementById('adminOverlay');
+            const form = document.getElementById('dealForm');
+            const title = document.getElementById('adminTitle');
+            
+            editingId = id;
+            
+            if (id) {
+                const deal = deals.find(d => d.id === id);
+                if (deal) {
+                    title.textContent = 'Chỉnh sửa Deal';
+                    document.getElementById('dealId').value = deal.id;
+                    document.getElementById('dealTitle').value = deal.title;
+                    document.getElementById('dealPlatform').value = deal.platform;
+                    document.getElementById('dealVoucher').value = deal.voucher || '';
+                    document.getElementById('dealDiscount').value = deal.discount || '';
+                    document.getElementById('dealPrice').value = deal.price || '';
+                    document.getElementById('dealDescription').value = deal.description || '';
+                    document.getElementById('dealAffiliate').value = deal.affiliate;
+                    document.getElementById('dealVideo').value = deal.video || '';
+                    document.getElementById('dealExpired').value = deal.expired || '';
+                    document.getElementById('dealHot').checked = deal.isHot || false;
+                    
+                    currentImage = deal.image;
+                    updateImagePreview();
+                }
+            } else {
+                title.textContent = 'Đăng Deal Mới';
+                form.reset();
+                document.getElementById('dealId').value = '';
+                currentImage = null;
+                updateImagePreview();
+            }
+            
+            overlay.classList.add('active');
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminOverlay').classList.remove('active');
+            editingId = null;
+            currentImage = null;
+        }
+
+        // Image upload
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentImage = e.target.result;
+                    updateImagePreview();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updateImagePreview() {
+            const preview = document.getElementById('imagePreview');
+            if (currentImage) {
+                preview.innerHTML = `<img src="${currentImage}" alt="Preview">`;
+            } else {
+                preview.innerHTML = `<span class="image-preview-text">Chưa có ảnh</span>`;
+            }
+        }
+
+        // Form submit
+        document.getElementById('dealForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const dealData = {
+                id: editingId || Date.now().toString(),
+                title: document.getElementById('dealTitle').value,
+                platform: document.getElementById('dealPlatform').value,
+                voucher: document.getElementById('dealVoucher').value,
+                discount: document.getElementById('dealDiscount').value,
+                price: document.getElementById('dealPrice').value,
+                description: document.getElementById('dealDescription').value,
+                affiliate: document.getElementById('dealAffiliate').value,
+                video: document.getElementById('dealVideo').value,
+                expired: document.getElementById('dealExpired').value,
+                image: currentImage || 'https://via.placeholder.com/400x300?text=No+Image',
+                isHot: document.getElementById('dealHot').checked,
+                clickCount: 0
+            };
+
+            if (editingId) {
+                const index = deals.findIndex(d => d.id === editingId);
+                if (index !== -1) {
+                    dealData.clickCount = deals[index].clickCount || 0;
+                    deals[index] = dealData;
+                }
+                showToast('Đã cập nhật deal!');
+            } else {
+                deals.unshift(dealData);
+                showToast('Đã đăng deal mới!');
+            }
+
+            saveDeals();
+            renderDeals();
+            closeAdmin();
+        });
+
+        // Delete deal
+        function deleteDeal(id) {
+            if (confirm('Bạn có chắc chắn muốn xóa deal này?')) {
+                deals = deals.filter(d => d.id !== id);
+                saveDeals();
+                renderDeals();
+                showToast('Đã xóa deal!');
+            }
+        }
+
+        // Close admin when clicking outside
+        document.getElementById('adminOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAdmin();
+            }
+        });
+
+        // Initial render
+        renderDeals();
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DealHot - Săn Deal Hời</title>
+    <style>
+        :root {
+            --primary: #ff6b35;
+            --primary-dark: #e55a2b;
+            --secondary: #004e89;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --border: #dfe6e9;
+            --success: #00b894;
+            --danger: #d63031;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background: var(--card-bg);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 2px solid var(--border);
+            border-radius: 999px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .btn-admin {
+            background: var(--secondary);
+            color: white !important;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .btn-admin:hover {
+            background: #003d6d;
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #ff9147 100%);
+            color: white;
+            padding: 3rem 1rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* Filters */
+        .filters {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1.25rem;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Deals Grid */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem 3rem;
+        }
+
+        .deals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .deal-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .deal-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .deal-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #eee;
+        }
+
+        .deal-content {
+            padding: 1.25rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .deal-platform {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .platform-shopee { background: #ee4d2d; color: white; }
+        .platform-lazada { background: #0f146d; color: white; }
+        .platform-tiki { background: #0060a9; color: white; }
+        .platform-tiktok { background: #000000; color: white; }
+
+        .deal-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .deal-discount {
+            color: var(--danger);
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .deal-price {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .deal-voucher {
+            background: #fff3cd;
+            border: 1px dashed #ffc107;
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-family: monospace;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .deal-voucher:hover {
+            background: #ffeaa7;
+        }
+
+        .deal-voucher::after {
+            content: "Nhấn để copy";
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: var(--text-light);
+            font-family: sans-serif;
+            font-weight: 400;
+        }
+
+        .deal-actions {
+            margin-top: auto;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        /* Admin Panel */
+        .admin-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .admin-overlay.active {
+            display: flex;
+        }
+
+        .admin-panel {
+            background: white;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .admin-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-group input {
+            width: auto;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--success);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-light);
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-wrap: wrap;
+            }
+
+            .search-box {
+                order: 3;
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .hero h1 {
+                font-size: 1.75rem;
+            }
+
+            .deals-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Image Upload Preview */
+        .image-preview {
+            width: 100%;
+            height: 150px;
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-preview-text {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .upload-btn {
+            background: var(--bg);
+            border: 2px dashed var(--border);
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            width: 100%;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .upload-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <a href="#" class="logo">🔥 DealHot</a>
+            
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Tìm deal, sản phẩm, mã giảm giá...">
+            </div>
+
+            <div class="nav-links">
+                <a href="#" onclick="filterDeals('all')">Tất cả</a>
+                <a href="#" onclick="filterDeals('Shopee')">Shopee</a>
+                <a href="#" onclick="filterDeals('Lazada')">Lazada</a>
+                <a href="#" onclick="filterDeals('Tiki')">Tiki</a>
+                <a href="#" onclick="filterDeals('TikTok Shop')">TikTok</a>
+                <a href="#" class="btn-admin" onclick="openAdmin()">+ Đăng Deal</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1>🎯 Săn Deal Hời Mỗi Ngày</h1>
+        <p>Cập nhật voucher giảm giá từ Shopee, Lazada, Tiki, TikTok Shop</p>
+    </section>
+
+    <!-- Filters -->
+    <div class="filters">
+        <button class="filter-btn active" onclick="filterDeals('all')">Tất cả</button>
+        <button class="filter-btn" onclick="filterDeals('Shopee')">Shopee</button>
+        <button class="filter-btn" onclick="filterDeals('Lazada')">Lazada</button>
+        <button class="filter-btn" onclick="filterDeals('Tiki')">Tiki</button>
+        <button class="filter-btn" onclick="filterDeals('TikTok Shop')">TikTok Shop</button>
+    </div>
+
+    <!-- Deals Grid -->
+    <div class="container">
+        <div class="deals-grid" id="dealsGrid">
+            <!-- Deals will be rendered here -->
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="admin-overlay" id="adminOverlay">
+        <div class="admin-panel">
+            <div class="admin-header">
+                <h2 id="adminTitle">Đăng Deal Mới</h2>
+                <button class="close-btn" onclick="closeAdmin()">×</button>
+            </div>
+
+            <form id="dealForm">
+                <input type="hidden" id="dealId">
+
+                <div class="form-group">
+                    <label>Tiêu đề deal *</label>
+                    <input type="text" id="dealTitle" required placeholder="VD: Tai nghe Bluetooth giảm 50%">
+                </div>
+
+                <div class="form-group">
+                    <label>Sàn thương mại *</label>
+                    <select id="dealPlatform" required>
+                        <option value="Shopee">Shopee</option>
+                        <option value="Lazada">Lazada</option>
+                        <option value="Tiki">Tiki</option>
+                        <option value="TikTok Shop">TikTok Shop</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Mã voucher (nếu có)</label>
+                    <input type="text" id="dealVoucher" placeholder="VD: DEAL50K">
+                </div>
+
+                <div class="form-group">
+                    <label>Mức giảm giá</label>
+                    <input type="text" id="dealDiscount" placeholder="VD: Giảm 50%">
+                </div>
+
+                <div class="form-group">
+                    <label>Giá sau giảm</label>
+                    <input type="text" id="dealPrice" placeholder="VD: Còn 99.000đ">
+                </div>
+
+                <div class="form-group">
+                    <label>Mô tả</label>
+                    <textarea id="dealDescription" placeholder="Mô tả ngắn về sản phẩm, lý do nên mua..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Link Affiliate *</label>
+                    <input type="url" id="dealAffiliate" required placeholder="https://shopee.vn/...">
+                </div>
+
+                <div class="form-group">
+                    <label>Link Video (YouTube/TikTok)</label>
+                    <input type="url" id="dealVideo" placeholder="https://youtube.com/...">
+                </div>
+
+                <div class="form-group">
+                    <label>Hết hạn</label>
+                    <input type="date" id="dealExpired">
+                </div>
+
+                <div class="form-group">
+                    <label>Ảnh sản phẩm</label>
+                    <div class="image-preview" id="imagePreview">
+                        <span class="image-preview-text">Chưa có ảnh</span>
+                    </div>
+                    <label class="upload-btn" for="imageUpload">
+                        📷 Chọn ảnh từ máy
+                    </label>
+                    <input type="file" id="imageUpload" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="dealHot">
+                    <label for="dealHot">Đánh dấu Deal Hot</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+                    💾 Lưu Deal
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Data Storage
+        let deals = JSON.parse(localStorage.getItem('deals')) || [];
+        let currentFilter = 'all';
+        let editingId = null;
+        let currentImage = null;
+
+        // Sample data if empty
+        if (deals.length === 0) {
+            deals = [
+                {
+                    id: '1',
+                    title: 'Tai nghe Bluetooth giảm 50%',
+                    platform: 'Shopee',
+                    voucher: 'TAINGHE50',
+                    discount: 'Giảm 50%',
+                    price: 'Còn 199.000đ',
+                    description: 'Tai nghe âm thanh tốt, pin 24 giờ, phù hợp đi làm và tập gym.',
+                    affiliate: 'https://shopee.vn/...',
+                    video: '',
+                    expired: '2027-01-31',
+                    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=300&fit=crop',
+                    isHot: true
+                },
+                {
+                    id: '2',
+                    title: 'Áo khoác nam nữ mùa đông',
+                    platform: 'Lazada',
+                    voucher: 'AO50K',
+                    discount: 'Giảm 50K',
+                    price: 'Còn 250.000đ',
+                    description: 'Áo khoác giữ nhiệt, chống gió, phù hợp thời tiết lạnh.',
+                    affiliate: 'https://lazada.vn/...',
+                    video: '',
+                    expired: '2027-02-15',
+                    image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400&h=300&fit=crop',
+                    isHot: false
+                }
+            ];
+            saveDeals();
+        }
+
+        // Save to localStorage
+        function saveDeals() {
+            localStorage.setItem('deals', JSON.stringify(deals));
+        }
+
+        // Render deals
+        function renderDeals() {
+            const grid = document.getElementById('dealsGrid');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            
+            let filtered = deals.filter(deal => {
+                const matchFilter = currentFilter === 'all' || deal.platform === currentFilter;
+                const matchSearch = !search || 
+                    deal.title.toLowerCase().includes(search) ||
+                    deal.voucher.toLowerCase().includes(search) ||
+                    deal.platform.toLowerCase().includes(search);
+                return matchFilter && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <h3>Không tìm thấy deal nào</h3>
+                        <p>Thử tìm kiếm khác hoặc thêm deal mới</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(deal => `
+                <div class="deal-card">
+                    <img src="${deal.image || 'https://via.placeholder.com/400x300?text=No+Image'}" 
+                         alt="${deal.title}" class="deal-image" 
+                         onerror="this.src='https://via.placeholder.com/400x300?text=No+Image'">
+                    
+                    <div class="deal-content">
+                        <span class="deal-platform platform-${deal.platform.toLowerCase().replace(' ', '-')}">
+                            ${deal.platform}
+                        </span>
+                        
+                        <h3 class="deal-title">${deal.title}</h3>
+                        
+                        ${deal.discount ? `<div class="deal-discount">${deal.discount}</div>` : ''}
+                        ${deal.price ? `<div class="deal-price">${deal.price}</div>` : ''}
+                        
+                        ${deal.voucher ? `
+                            <div class="deal-voucher" onclick="copyVoucher('${deal.voucher}')" title="Nhấn để copy mã">
+                                ${deal.voucher}
+                            </div>
+                        ` : ''}
+                        
+                        <div class="deal-actions">
+                            <a href="${deal.affiliate}" target="_blank" rel="nofollow sponsored" 
+                               class="btn btn-primary" onclick="trackClick('${deal.id}')">
+                                🛒 Mua ngay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter deals
+        function filterDeals(platform) {
+            currentFilter = platform;
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.toLowerCase().includes(platform.toLowerCase()) || 
+                    (platform === 'all' && btn.textContent === 'Tất cả')) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            renderDeals();
+        }
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', renderDeals);
+
+        // Copy voucher
+        function copyVoucher(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                showToast(`Đã copy mã: ${code}`);
+            });
+        }
+
+        // Track click
+        function trackClick(dealId) {
+            const deal = deals.find(d => d.id === dealId);
+            if (deal) {
+                deal.clickCount = (deal.clickCount || 0) + 1;
+                saveDeals();
+            }
+        }
+
+        // Show toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Admin Panel
+        function openAdmin(id = null) {
+            const overlay = document.getElementById('adminOverlay');
+            const form = document.getElementById('dealForm');
+            const title = document.getElementById('adminTitle');
+            
+            editingId = id;
+            
+            if (id) {
+                const deal = deals.find(d => d.id === id);
+                if (deal) {
+                    title.textContent = 'Chỉnh sửa Deal';
+                    document.getElementById('dealId').value = deal.id;
+                    document.getElementById('dealTitle').value = deal.title;
+                    document.getElementById('dealPlatform').value = deal.platform;
+                    document.getElementById('dealVoucher').value = deal.voucher || '';
+                    document.getElementById('dealDiscount').value = deal.discount || '';
+                    document.getElementById('dealPrice').value = deal.price || '';
+                    document.getElementById('dealDescription').value = deal.description || '';
+                    document.getElementById('dealAffiliate').value = deal.affiliate;
+                    document.getElementById('dealVideo').value = deal.video || '';
+                    document.getElementById('dealExpired').value = deal.expired || '';
+                    document.getElementById('dealHot').checked = deal.isHot || false;
+                    
+                    currentImage = deal.image;
+                    updateImagePreview();
+                }
+            } else {
+                title.textContent = 'Đăng Deal Mới';
+                form.reset();
+                document.getElementById('dealId').value = '';
+                currentImage = null;
+                updateImagePreview();
+            }
+            
+            overlay.classList.add('active');
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminOverlay').classList.remove('active');
+            editingId = null;
+            currentImage = null;
+        }
+
+        // Image upload
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentImage = e.target.result;
+                    updateImagePreview();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updateImagePreview() {
+            const preview = document.getElementById('imagePreview');
+            if (currentImage) {
+                preview.innerHTML = `<img src="${currentImage}" alt="Preview">`;
+            } else {
+                preview.innerHTML = `<span class="image-preview-text">Chưa có ảnh</span>`;
+            }
+        }
+
+        // Form submit
+        document.getElementById('dealForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const dealData = {
+                id: editingId || Date.now().toString(),
+                title: document.getElementById('dealTitle').value,
+                platform: document.getElementById('dealPlatform').value,
+                voucher: document.getElementById('dealVoucher').value,
+                discount: document.getElementById('dealDiscount').value,
+                price: document.getElementById('dealPrice').value,
+                description: document.getElementById('dealDescription').value,
+                affiliate: document.getElementById('dealAffiliate').value,
+                video: document.getElementById('dealVideo').value,
+                expired: document.getElementById('dealExpired').value,
+                image: currentImage || 'https://via.placeholder.com/400x300?text=No+Image',
+                isHot: document.getElementById('dealHot').checked,
+                clickCount: 0
+            };
+
+            if (editingId) {
+                const index = deals.findIndex(d => d.id === editingId);
+                if (index !== -1) {
+                    dealData.clickCount = deals[index].clickCount || 0;
+                    deals[index] = dealData;
+                }
+                showToast('Đã cập nhật deal!');
+            } else {
+                deals.unshift(dealData);
+                showToast('Đã đăng deal mới!');
+            }
+
+            saveDeals();
+            renderDeals();
+            closeAdmin();
+        });
+
+        // Delete deal
+        function deleteDeal(id) {
+            if (confirm('Bạn có chắc chắn muốn xóa deal này?')) {
+                deals = deals.filter(d => d.id !== id);
+                saveDeals();
+                renderDeals();
+                showToast('Đã xóa deal!');
+            }
+        }
+
+        // Close admin when clicking outside
+        document.getElementById('adminOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAdmin();
+            }
+        });
+
+        // Initial render
+        renderDeals();
+    </script>
+</body>
+</html>
